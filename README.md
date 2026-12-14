@@ -82,3 +82,9 @@ marks the goal.
 - Add weighted terrain and A* route planning.
 - Show full route history and map dimensions as in-window text.
 - Support configurable map sizes and additional persistence formats.
+
+## Contributors
+
+- Memoona Emaan - 2501007
+- Fatima Wasim - 2501079
+- Aimen Yousaf - 2501111
