@@ -21,6 +21,21 @@ The structures and algorithms use project-owned nodes and arrays rather than
 STL containers or algorithms. `std::string` and file streams are used for text
 and map persistence.
 
+## API complexity
+
+The public headers document API contracts and edge cases. Bounds below are
+typical; `n` is the number of stored values, while `V` and `E` are the number of
+vertices and edges explored by breadth-first search.
+
+| API / operation | Time complexity | Notes |
+| --- | --- | --- |
+| `Queue` enqueue, dequeue, empty, size | O(1) | `clear` takes O(n). |
+| `IntHashTable` insert, lookup, erase | Average/amortized O(1), worst O(n) | Insert may take O(n) when rehashing. |
+| `AvlTree` insert, erase, lookup | O(log n) | The tree remains height-balanced. |
+| `BinarySearchTree` insert, lookup, minimum, maximum | Average O(log n), worst O(n) | An unbalanced tree can degenerate to a chain. |
+| `BinarySearchTree` in-order traversal | O(n) | Visits every stored value. |
+| `GridGraph` breadth-first path search | Expected O(V + E) | Uses the hash table for visited/predecessor lookups; assumes its average O(1) operations. |
+
 ## Build and run
 
 Install a C++17 compiler, CMake 3.16+, and SFML 3.1 or newer. For MSYS2 UCRT64:

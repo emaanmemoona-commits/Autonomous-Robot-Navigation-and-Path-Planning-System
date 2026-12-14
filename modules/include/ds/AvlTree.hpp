@@ -4,16 +4,26 @@
 
 class AvlTree {
 public:
+    // Self-balancing AVL tree storing distinct integers.
     AvlTree() = default;
     ~AvlTree();
 
     AvlTree(const AvlTree&) = delete;
     AvlTree& operator=(const AvlTree&) = delete;
 
+    // Inserts value unless it is already present. O(log n).
     bool insert(int value);
+
+    // Removes value if present. O(log n).
     bool erase(int value);
+
+    // Returns whether value is present. O(log n).
     bool contains(int value) const noexcept;
+
+    // Returns the number of stored values.
     std::size_t size() const noexcept;
+
+    // Removes all values; takes O(n) time.
     void clear() noexcept;
 
 private:
