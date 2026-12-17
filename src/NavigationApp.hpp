@@ -21,6 +21,7 @@ private:
     int cellSize_;
     sf::Font font_;
     sf::Font emojiFont_;
+    bool emojiFontAvailable_ = false;
     sf::RenderWindow window_;
     std::string status_;
 

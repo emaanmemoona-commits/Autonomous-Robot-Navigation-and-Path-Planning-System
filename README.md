@@ -50,9 +50,11 @@ ctest --test-dir build --output-on-failure
 
 Run the application from the repository root so it reads and writes
 `data/map.txt`; the repository includes a default empty map at that path. The
-sidebar uses Arial or Segoe UI, and grid markers use Segoe UI Emoji, from
-`C:\Windows\Fonts`. If SFML is not installed, CMake still builds the standalone
-structure tests and reports that the GUI target was skipped.
+GUI searches common Windows, Linux, and macOS system-font locations for a
+sans-serif font. An emoji font is optional; the application falls back to the
+sans-serif font if one is unavailable. If SFML is not installed, CMake still
+builds the standalone structure tests and reports that the GUI target was
+skipped.
 
 ## Controls
 

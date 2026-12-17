@@ -1,23 +1,47 @@
 #include "NavigationApp.hpp"
 
+#include <cstddef>
 #include <optional>
+
+namespace {
+bool openFirstAvailable(sf::Font& font, const char* const* paths,
+                        std::size_t pathCount) {
+    for (std::size_t index = 0; index < pathCount; ++index) {
+        if (font.openFromFile(paths[index])) {
+            return true;
+        }
+    }
+    return false;
+}
+}
 
 NavigationApp::NavigationApp(NavigationModel& model, std::string initialStatus)
     : model_(model),
       cellSize_(cellSizeFor(model)),
-      window_(sf::VideoMode({static_cast<unsigned int>(model.width() * cellSize_),
-                             static_cast<unsigned int>(model.height() * cellSize_)}),
+      window_(sf::VideoMode(windowSizeFor(model, cellSize_)),
               "Autonomous Robot Navigation"),
       status_(initialStatus) {
-    if (!font_.openFromFile("C:/Windows/Fonts/arial.ttf") &&
-        !font_.openFromFile("C:/Windows/Fonts/segoeui.ttf")) {
-        throw std::runtime_error(
-            "could not load Arial or Segoe UI from C:/Windows/Fonts");
+    const char* textFontPaths[] = {
+        "C:/Windows/Fonts/arial.ttf",
+        "C:/Windows/Fonts/segoeui.ttf",
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+        "/usr/share/fonts/truetype/liberation2/LiberationSans-Regular.ttf",
+        "/System/Library/Fonts/Supplemental/Arial.ttf",
+        "/System/Library/Fonts/SFNS.ttf",
+    };
+    if (!openFirstAvailable(font_, textFontPaths,
+                            sizeof(textFontPaths) / sizeof(textFontPaths[0]))) {
+        throw std::runtime_error("could not load a system sans-serif font");
     }
-    if (!emojiFont_.openFromFile("C:/Windows/Fonts/seguiemj.ttf")) {
-        throw std::runtime_error(
-            "could not load Segoe UI Emoji from C:/Windows/Fonts");
-    }
+    const char* emojiFontPaths[] = {
+        "C:/Windows/Fonts/seguiemj.ttf",
+        "/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf",
+        "/usr/share/fonts/truetype/noto/NotoEmoji-Regular.ttf",
+        "/System/Library/Fonts/Apple Color Emoji.ttc",
+    };
+    emojiFontAvailable_ =
+        openFirstAvailable(emojiFont_, emojiFontPaths,
+                           sizeof(emojiFontPaths) / sizeof(emojiFontPaths[0]));
     window_.setFramerateLimit(60);
     refreshTitle();
 }
@@ -28,7 +52,6 @@ int NavigationApp::run() {
             if (event->is<sf::Event::Closed>()) {
                 window_.close();
             } else {
-                handleEvent(*event);
                 handleEvent(*event);
             }
         }
@@ -83,22 +106,18 @@ void NavigationApp::handleEvent(const sf::Event& event) {
             }
             break;
         case sf::Keyboard::Key::S:
-        case sf::Keyboard::Key::S:
             model_.save("data/map.txt");
             status_ = "Map saved to data/map.txt";
             break;
-        case sf::Keyboard::Key::L:
         case sf::Keyboard::Key::L:
             model_.load("data/map.txt");
             recreateWindow();
             status_ = "Map loaded from data/map.txt";
             break;
         case sf::Keyboard::Key::C:
-        case sf::Keyboard::Key::C:
             model_.clearObstacles();
             status_ = "Obstacles cleared";
             break;
-        case sf::Keyboard::Key::Escape:
         case sf::Keyboard::Key::Escape:
             window_.close();
             break;
@@ -130,6 +149,7 @@ void NavigationApp::draw() {
         const int y = cell / model_.width();
         tile.setPosition({static_cast<float>(x * cellSize_),
                           static_cast<float>(y * cellSize_)});
+        const sf::String* marker = nullptr;
         if (cell == model_.start()) {
             tile.setFillColor(sf::Color(217, 240, 223));
             marker = &robotEmoji;
@@ -146,7 +166,8 @@ void NavigationApp::draw() {
         }
         window_.draw(tile);
         if (marker != nullptr) {
-            sf::Text icon(emojiFont_, *marker, iconSize);
+            const sf::Font& iconFont = emojiFontAvailable_ ? emojiFont_ : font_;
+            sf::Text icon(iconFont, *marker, iconSize);
             icon.setOrigin(icon.getLocalBounds().getCenter());
             icon.setPosition(sf::Vector2f(
                 static_cast<float>(x * cellSize_) + cellSize_ / 2.f,
@@ -223,10 +244,8 @@ void NavigationApp::refreshTitle() {
 
 void NavigationApp::recreateWindow() {
     cellSize_ = cellSizeFor(model_);
-    window_.create(
-        sf::VideoMode({static_cast<unsigned int>(model_.width() * cellSize_),
-                       static_cast<unsigned int>(model_.height() * cellSize_)}),
-        "Autonomous Robot Navigation");
+    window_.create(sf::VideoMode(windowSizeFor(model_, cellSize_)),
+                   "Autonomous Robot Navigation");
     window_.setFramerateLimit(60);
 }
 
@@ -243,7 +262,7 @@ int NavigationApp::cellAt(int pixelX, int pixelY) const noexcept {
 
 int NavigationApp::cellSizeFor(const NavigationModel& model) noexcept {
     int size = CellPixels;
-    const int widthLimit = 1200 / model.width();
+    const int widthLimit = (1200 - SidebarWidth) / model.width();
     const int heightLimit = 900 / model.height();
     if (widthLimit < size) {
         size = widthLimit;
@@ -252,4 +271,14 @@ int NavigationApp::cellSizeFor(const NavigationModel& model) noexcept {
         size = heightLimit;
     }
     return size < 1 ? 1 : size;
+}
+
+sf::Vector2u NavigationApp::windowSizeFor(const NavigationModel& model,
+                                          int cellSize) noexcept {
+    const unsigned int width = static_cast<unsigned int>(
+        model.width() * cellSize + SidebarWidth);
+    const int gridHeight = model.height() * cellSize;
+    const unsigned int height = static_cast<unsigned int>(
+        gridHeight > SidebarMinHeight ? gridHeight : SidebarMinHeight);
+    return {width, height};
 }
