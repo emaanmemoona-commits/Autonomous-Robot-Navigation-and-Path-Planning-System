@@ -43,18 +43,24 @@ Install a C++17 compiler, CMake 3.16+, and SFML 3.1 or newer. For MSYS2 UCRT64:
 ```powershell
 pacman -S mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-cmake mingw-w64-ucrt-x86_64-sfml
 cmake -S . -B build -G "MinGW Makefiles"
-cmake --build build
-ctest --test-dir build --output-on-failure
+cmake --build build --target robot_navigation
 .\build\robot_navigation.exe
 ```
 
+To build and run the test suite as well:
+
+```powershell
+cmake --build build
+ctest --test-dir build --output-on-failure
+```
+
 Run the application from the repository root so it reads and writes
-`data/map.txt`; the repository includes a default empty map at that path. The
-GUI searches common Windows, Linux, and macOS system-font locations for a
-sans-serif font. An emoji font is optional; the application falls back to the
-sans-serif font if one is unavailable. If SFML is not installed, CMake still
-builds the standalone structure tests and reports that the GUI target was
-skipped.
+`data/map.txt`; the repository includes a default 25-by-18 map with 33 obstacles
+at that path. The GUI searches common Windows, Linux, and macOS system-font
+locations for a sans-serif font. An emoji font is optional; the application
+falls back to the sans-serif font if one is unavailable. If SFML is not
+installed, CMake still builds the standalone structure tests and reports that
+the GUI target was skipped.
 
 ## Controls
 
