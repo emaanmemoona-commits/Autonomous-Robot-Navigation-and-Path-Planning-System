@@ -135,6 +135,10 @@ bool AvlTree::contains(int value) const noexcept {
     return false;
 }
 
+int AvlTree::height() const noexcept {
+    return height(root_);
+}
+
 std::size_t AvlTree::size() const noexcept {
     return size_;
 }

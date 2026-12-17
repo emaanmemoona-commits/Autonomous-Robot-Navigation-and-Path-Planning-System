@@ -20,6 +20,9 @@ public:
     // Returns whether value is present. O(log n).
     bool contains(int value) const noexcept;
 
+    // Returns the tree height (zero when empty); O(1).
+    int height() const noexcept;
+
     // Returns the number of stored values.
     std::size_t size() const noexcept;
 

@@ -64,7 +64,9 @@ int NavigationApp::run() {
 
 void NavigationApp::handleEvent(const sf::Event& event) {
     if (const auto* mouse = event.getIf<sf::Event::MouseButtonPressed>()) {
-        const int cell = cellAt(mouse->position.x, mouse->position.y);
+        const sf::Vector2f world = window_.mapPixelToCoords(mouse->position);
+        const int cell = cellAt(static_cast<int>(world.x),
+                                static_cast<int>(world.y));
         if (cell < 0) {
             return;
         }

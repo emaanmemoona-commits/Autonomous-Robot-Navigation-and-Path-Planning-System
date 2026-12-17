@@ -1,12 +1,18 @@
 #include "ds/AvlTree.hpp"
 #include "test_support.hpp"
 
+#include <cmath>
+
 int main() {
     AvlTree tree;
     for (int value = 0; value < 1000; ++value) {
         require(tree.insert(value), "unique AVL insert should succeed");
     }
     require(tree.size() == 1000, "AVL size should track unique values");
+    const double avlHeightBound =
+        1.45 * std::log2(static_cast<double>(tree.size()) + 2.0);
+    require(tree.height() <= avlHeightBound,
+            "sorted inserts should keep AVL height logarithmic");
     require(tree.contains(512), "AVL should find inserted value");
     require(!tree.insert(512), "AVL should ignore duplicates");
     for (int value = 0; value < 1000; value += 2) {
