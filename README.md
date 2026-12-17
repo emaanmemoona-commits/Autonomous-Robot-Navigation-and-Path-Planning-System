@@ -4,6 +4,9 @@ A C++17 grid-navigation project that demonstrates five independently tested data
 structures and connects them to an interactive SFML application. Edit obstacles,
 choose start and goal cells, find a shortest route, and save the map for the next run.
 
+## GUI Interface
+
+![Interface] (docs/Interface.png)
 ## Data structures
 
 | Structure | Type | Use |
