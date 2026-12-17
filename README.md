@@ -21,6 +21,24 @@ The structures and algorithms use project-owned nodes and arrays rather than
 STL containers or algorithms. `std::string` and file streams are used for text
 and map persistence.
 
+## Why these structures
+
+| Structure | Why it was chosen over an alternative |
+| --- | --- |
+| `Queue` | FIFO order makes breadth-first search explore cells by distance, so it finds a shortest route when every move has equal cost. This linked queue enqueues and dequeues in O(1); shifting an array on each dequeue would take O(n). |
+| `AvlTree` | Stores only blocked cell IDs and guarantees O(log b) lookup, insertion, and removal even if IDs are added in sorted order. A plain BST can degrade to O(b). A grid occupancy array could provide O(1) checks and may be preferable for dense maps, but it uses space for every cell; the AVL tree suits sparse obstacles and demonstrates balanced-tree operations. |
+| `IntHashTable` | Maps discovered cells to predecessors and supports visited checks in average O(1), which helps reconstruct BFS paths efficiently. A linked list would take O(n) to search; a sorted array can provide O(log n) lookup but takes O(n) to insert while maintaining order. |
+| `BinarySearchTree` | Keeps distinct route lengths ordered, making minimum and maximum available by walking to the leftmost and rightmost nodes. Unlike an AVL tree, it is not self-balancing: these operations are O(h), average O(log n) but worst-case O(n), where h is tree height. |
+| `GridGraph` | A regular grid can be represented implicitly: each cell's at-most-four neighbors are computed from its coordinates in O(1), without storing all edges. Obstacles are checked dynamically during BFS. An explicit adjacency list is more flexible for irregular maps, but would require storing the grid's edges. |
+
+## Pathfinding algorithm
+
+The program uses breadth-first search (BFS). Since every move on this grid has
+equal cost, BFS explores cells in increasing distance from the start and
+therefore finds a shortest route when one exists. A* with a heuristic such as
+Manhattan distance is a possible future improvement to reduce the number of
+cells explored.
+
 ## API complexity
 
 The public headers document API contracts and edge cases. Bounds below are

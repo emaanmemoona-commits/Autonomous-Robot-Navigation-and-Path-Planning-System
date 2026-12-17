@@ -1,0 +1,4 @@
+cmake -S . -B build -G "MinGW Makefiles"
+cmake --build build --clean-first
+ctest --test-dir build --output-on-failure
+.\build\robot_navigation.exe
