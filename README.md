@@ -6,7 +6,7 @@ choose start and goal cells, find a shortest route, and save the map for the nex
 
 ## GUI Interface
 
-![Interface] (docs/Interface.png)
+![Interface](docs/Interface.png)
 ## Data structures
 
 | Structure | Type | Use |
